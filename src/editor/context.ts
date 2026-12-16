@@ -7,6 +7,7 @@ export interface PendingImage {
   src: string;
   w: number;
   h: number;
+  signature?: boolean;
 }
 
 export interface EditorCtx {

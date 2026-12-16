@@ -1,0 +1,14 @@
+{
+  // D20 Paper: site estático (Vite) servido pelo Workers Static Assets.
+  // Todo o processamento de PDF acontece no navegador.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "d20-paper",
+  "account_id": "334cd38a4229176c9f6c58391e5105cf",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "paper.d20verse.com", "custom_domain": true }],
+  "observability": { "enabled": true }
+}

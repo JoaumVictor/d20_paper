@@ -24,6 +24,7 @@ const CURSOR: Record<string, string> = {
   line: "crosshair",
   arrow: "crosshair",
   image: "copy",
+  signature: "copy",
 };
 
 export function PageView({ info, number }: { info: PageInfo; number: number }) {

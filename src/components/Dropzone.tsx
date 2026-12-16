@@ -1,8 +1,28 @@
 import { useRef, useState } from "react";
 
-export function Dropzone({ accept, onFile, label, hint }: { accept: string; onFile: (f: File) => void; label: string; hint: string }) {
+export function Dropzone({
+  accept,
+  onFiles,
+  onFile,
+  multiple,
+  label,
+  hint,
+}: {
+  accept: string;
+  onFiles?: (f: File[]) => void;
+  onFile?: (f: File) => void;
+  multiple?: boolean;
+  label: string;
+  hint: string;
+}) {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const emit = (list: FileList | null) => {
+    const files = [...(list ?? [])];
+    if (!files.length) return;
+    if (onFiles) onFiles(multiple ? files : files.slice(0, 1));
+    else onFile?.(files[0]);
+  };
   return (
     <div
       onDragOver={(e) => {
@@ -13,8 +33,7 @@ export function Dropzone({ accept, onFile, label, hint }: { accept: string; onFi
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
-        const f = e.dataTransfer.files[0];
-        if (f) onFile(f);
+        emit(e.dataTransfer.files);
       }}
       className={`flex w-full max-w-xl flex-col items-center gap-4 rounded-2xl border-2 border-dashed p-10 transition ${over ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)]" : "border-transparent"}`}
     >
@@ -29,10 +48,10 @@ export function Dropzone({ accept, onFile, label, hint }: { accept: string; onFi
         ref={input}
         type="file"
         accept={accept}
+        multiple={multiple}
         hidden
         onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) onFile(f);
+          emit(e.target.files);
           e.target.value = "";
         }}
       />

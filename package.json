@@ -8,11 +8,15 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "converter": "docker compose up -d gotenberg"
+    "converter": "docker compose up -d gotenberg",
+    "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {
+    "@neslinesli93/qpdf-wasm": "^0.3.1",
     "@supabase/supabase-js": "^2.120.1",
+    "docx": "^9.17.0",
     "docx-preview": "^0.4.1",
+    "fflate": "^0.8.4",
     "html2canvas": "^1.4.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
@@ -28,6 +32,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "wrangler": "^4.174.0"
   }
 }

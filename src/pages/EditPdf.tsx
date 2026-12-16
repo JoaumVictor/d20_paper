@@ -5,8 +5,9 @@ import type { LoadedDoc, PageInfo } from "../editor/types";
 import { ACCEPT, kindOf, toPdf } from "../lib/convert";
 import { type PDFDocumentProxy, loadPdf } from "../lib/pdfjs";
 import type { Matrix } from "../lib/geometry";
+import { normalizePdf } from "../lib/pdfio";
 
-export function EditPdf() {
+export function EditPdf({ mode = "edit" }: { mode?: "edit" | "sign" }) {
   const [doc, setDoc] = useState<{ doc: LoadedDoc; pdf: PDFDocumentProxy } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +20,9 @@ export function EditPdf() {
     }
     try {
       setStatus("Abrindo arquivo…");
-      const { bytes, warning } = await toPdf(file, setStatus);
+      const converted = await toPdf(file, setStatus);
+      const bytes = await normalizePdf(converted.bytes, file.name);
+      const warning = converted.warning;
       setStatus("Lendo páginas…");
       const pdf = await loadPdf(bytes);
       const pages: PageInfo[] = [];
@@ -32,7 +35,7 @@ export function EditPdf() {
     } catch (err) {
       console.error(err);
       const msg = err instanceof Error ? err.message : String(err);
-      setError(/password/i.test(msg) ? "Esse PDF é protegido por senha." : msg);
+      setError(/password/i.test(msg) ? "Esse PDF é protegido por senha. Use a ferramenta Desbloquear PDF primeiro." : msg);
     } finally {
       setStatus(null);
     }
@@ -41,6 +44,7 @@ export function EditPdf() {
   if (doc) {
     return (
       <Editor
+        mode={mode}
         key={doc.doc.name + doc.doc.bytes.length}
         doc={doc.doc}
         pdf={doc.pdf}
@@ -54,9 +58,11 @@ export function EditPdf() {
 
   return (
     <main className="flex min-h-[calc(100vh-var(--header-h))] flex-col items-center bg-slate-50 px-6 pt-16">
-      <h1 className="text-center text-4xl font-extrabold tracking-tight">Editar PDF</h1>
+      <h1 className="text-center text-4xl font-extrabold tracking-tight">{mode === "sign" ? "Assinar PDF" : "Editar PDF"}</h1>
       <p className="mt-3 max-w-xl text-center text-lg text-slate-600">
-        Reescreva o texto do documento, adicione textos, imagens, formas, marca-texto e desenhos. Funciona com PDF, DOCX e DOC.
+        {mode === "sign"
+          ? "Desenhe, digite ou envie a foto da sua assinatura e posicione onde quiser. Também dá pra adicionar data, nome e rubricas."
+          : "Reescreva o texto do documento, adicione textos, imagens, formas, marca-texto e desenhos. Funciona com PDF, DOCX e DOC."}
       </p>
       <div className="mt-10 flex w-full justify-center">
         {status ? (

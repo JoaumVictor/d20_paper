@@ -47,14 +47,29 @@ export async function getTextRuns(page: PDFPageProxy, transform: number[]): Prom
     const asc = st.ascent && st.ascent > 0 ? st.ascent : 0.8;
     const desc = st.descent && st.descent < 0 ? -st.descent : 0.2;
 
+    // pdf.js v6: o objeto da fonte expõe bold/italic/black e nomes de fallback (não mais .name)
     let realName = "";
+    let flags = { bold: false, italic: false };
     try {
-      const obj = page.commonObjs.has(it.fontName) ? (page.commonObjs.get(it.fontName) as { name?: string }) : null;
-      realName = obj?.name ?? "";
+      if (page.commonObjs.has(it.fontName)) {
+        const f = page.commonObjs.get(it.fontName) as {
+          name?: string;
+          bold?: boolean;
+          black?: boolean;
+          italic?: boolean;
+          fallbackName?: string;
+          loadedName?: string;
+          cssFontInfo?: { fontFamily?: string } | null;
+          systemFontInfo?: { css?: string; baseFontName?: string } | null;
+        };
+        realName = [f.name, f.fallbackName, f.cssFontInfo?.fontFamily, f.systemFontInfo?.baseFontName, f.systemFontInfo?.css].filter(Boolean).join(" ");
+        flags = { bold: !!(f.bold || f.black), italic: !!f.italic };
+      }
     } catch {
       /* fonte ainda não carregada */
     }
-    const g = guessFont(realName, st.fontFamily);
+    const guess = guessFont(realName, st.fontFamily);
+    const g = { ...guess, bold: guess.bold || flags.bold, italic: guess.italic || flags.italic };
     runs.push({
       str: it.str,
       x: tx[4],

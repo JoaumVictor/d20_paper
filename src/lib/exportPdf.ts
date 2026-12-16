@@ -5,7 +5,7 @@ import { type Matrix, apply, arrowHead, ellipsePath, hexToRgb01, invert, rectPat
 
 const color = (hex: string) => rgb(...hexToRgb01(hex));
 
-const FONT_KEYS: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts, StandardFonts]> = {
+export const FONT_KEYS: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts, StandardFonts]> = {
   // regular, bold, italic, bold+italic
   Helvetica: [StandardFonts.Helvetica, StandardFonts.HelveticaBold, StandardFonts.HelveticaOblique, StandardFonts.HelveticaBoldOblique],
   Times: [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold, StandardFonts.TimesRomanItalic, StandardFonts.TimesRomanBoldItalic],
@@ -13,7 +13,7 @@ const FONT_KEYS: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts
 };
 
 /** Troca caracteres que a fonte padrão (WinAnsi) não consegue codificar. */
-function sanitize(font: PDFFont, text: string) {
+export function sanitize(font: PDFFont, text: string) {
   const supported = new Set(font.getCharacterSet());
   let out = "";
   for (const ch of text.replace(/\t/g, "    ")) {
@@ -27,7 +27,7 @@ async function dataUrlBytes(src: string) {
 }
 
 export async function exportPdf(srcBytes: Uint8Array, pages: PageInfo[], pageOrder: number[], objects: EditorObject[]) {
-  const src = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+  const src = await PDFDocument.load(srcBytes);
   const out = await PDFDocument.create();
   const copied = await out.copyPages(src, pageOrder);
 

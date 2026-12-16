@@ -9,6 +9,7 @@ import { PageView } from "./PageView";
 import { Thumbnails } from "./Thumbnails";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { Icons } from "./icons";
+import { SignatureModal } from "./SignatureModal";
 import { exportPdf } from "../lib/exportPdf";
 import { moveObject } from "./objects";
 import { uid } from "../lib/geometry";
@@ -25,7 +26,10 @@ const TOOLS: { id: Tool; label: string; key: string }[] = [
   { id: "line", label: "Linha", key: "l" },
   { id: "arrow", label: "Seta", key: "a" },
   { id: "image", label: "Imagem", key: "i" },
+  { id: "signature", label: "Assinatura", key: "s" },
 ];
+
+const SIGN_TOOLS: Tool[] = ["select", "signature", "text", "draw", "image"];
 
 const DEFAULT_STYLE: Style = {
   color: "#111827",
@@ -39,9 +43,11 @@ const DEFAULT_STYLE: Style = {
   highlight: "#fde047",
 };
 
-export function Editor({ doc, pdf, onClose }: { doc: LoadedDoc; pdf: PDFDocumentProxy; onClose: () => void }) {
+export function Editor({ doc, pdf, onClose, mode = "edit" }: { doc: LoadedDoc; pdf: PDFDocumentProxy; onClose: () => void; mode?: "edit" | "sign" }) {
+  const tools = mode === "sign" ? TOOLS.filter((t) => SIGN_TOOLS.includes(t.id)) : TOOLS;
+  const [signing, setSigning] = useState(mode === "sign");
   const h = useHistory<DocState>({ objects: [], pageOrder: doc.pages.map((p) => p.index) });
-  const [tool, setToolRaw] = useState<Tool>(doc.warning ? "text" : "edittext");
+  const [tool, setToolRaw] = useState<Tool>(mode === "sign" ? "select" : doc.warning ? "text" : "edittext");
   const [style, setStyleRaw] = useState<Style>(DEFAULT_STYLE);
   const [zoom, setZoom] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -119,6 +125,10 @@ export function Editor({ doc, pdf, onClose }: { doc: LoadedDoc; pdf: PDFDocument
         fileRef.current?.click();
         return;
       }
+      if (t === "signature") {
+        setSigning(true);
+        return;
+      }
       setPendingImage(null);
       setToolRaw(t);
       if (t !== "select") setSelectedId(null);
@@ -187,13 +197,13 @@ export function Editor({ doc, pdf, onClose }: { doc: LoadedDoc; pdf: PDFDocument
         return;
       }
       if (!mod && !e.altKey) {
-        const tl = TOOLS.find((x) => x.key === e.key.toLowerCase());
+        const tl = tools.find((x) => x.key === e.key.toLowerCase());
         if (tl) setTool(tl.id);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [h, selectedId, setTool]);
+  }, [h, selectedId, setTool, tools]);
 
   // página atual (para destacar a miniatura)
   useEffect(() => {
@@ -276,9 +286,10 @@ export function Editor({ doc, pdf, onClose }: { doc: LoadedDoc; pdf: PDFDocument
           <div className="h-6 w-px bg-slate-200" />
 
           <div className="flex flex-1 items-center justify-center gap-0.5 overflow-x-auto">
-            {TOOLS.map((t) => {
+            {tools.map((t) => {
               const Ic = Icons[t.id];
-              const active = tool === t.id;
+              const placingSignature = tool === "image" && pendingImage?.signature === true;
+              const active = t.id === "signature" ? placingSignature : tool === t.id && !(t.id === "image" && placingSignature);
               return (
                 <button
                   key={t.id}
@@ -324,7 +335,7 @@ export function Editor({ doc, pdf, onClose }: { doc: LoadedDoc; pdf: PDFDocument
         )}
         {pendingImage && (
           <div className="border-b border-sky-200 bg-sky-50 px-4 py-2 text-center text-sm text-sky-900">
-            Clique na página onde a imagem deve entrar · <button className="underline" onClick={() => setTool("select")}>cancelar</button>
+            Clique na página onde {pendingImage.signature ? "a assinatura" : "a imagem"} deve entrar · <button className="underline" onClick={() => setTool("select")}>cancelar</button>
           </div>
         )}
 
@@ -346,6 +357,17 @@ export function Editor({ doc, pdf, onClose }: { doc: LoadedDoc; pdf: PDFDocument
           </aside>
         </div>
       </div>
+      {signing && (
+        <SignatureModal
+          onCancel={() => setSigning(false)}
+          onDone={(p) => {
+            setSigning(false);
+            setPendingImage({ ...p, signature: true });
+            setToolRaw("image");
+            setSelectedId(null);
+          }}
+        />
+      )}
       {(askClose || blocker.state === "blocked") && (
         <ConfirmLeave
           saving={saving}

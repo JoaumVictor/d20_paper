@@ -1,9 +1,34 @@
 # D20 Paper
 
-Ferramentas de PDF do ecossistema D20 (estilo iLovePDF). Primeira ferramenta: **Editar PDF**.
+Ferramentas de PDF do ecossistema D20 (estilo iLovePDF).
 
-Vite + React 19 + TypeScript + Tailwind 4. Render com `pdfjs-dist`, gravação com `pdf-lib`.
+Vite + React 19 + TypeScript + Tailwind 4. Render com `pdfjs-dist`, gravação com `pdf-lib`,
+senha/otimização com `qpdf` (WASM), Word com `docx`, ZIP com `fflate`.
 Tudo roda no navegador; só a conversão DOC/DOCX → PDF usa um serviço (Gotenberg/LibreOffice).
+
+## Ferramentas
+
+| Rota | O quê | Como |
+|---|---|---|
+| `/editar-pdf` | Editar texto existente, texto, formas, desenho, imagem, marca-texto | pdf.js + pdf-lib (`src/editor`) |
+| `/assinar-pdf` | Assinatura desenhada, digitada ou por foto (últimas 4 salvas no navegador) | editor em modo `sign` |
+| `/juntar-pdf` | Vários PDFs → um, na ordem arrastada | `buildPdf` |
+| `/dividir-pdf` | Por intervalos, a cada N páginas, ou extrair páginas (ZIP) | `buildPdf` |
+| `/organizar-pdf` | Reordenar, girar, duplicar, excluir, inserir em branco, vários arquivos | `buildPdf` |
+| `/girar-pdf` | Girar páginas (soma ao `/Rotate` existente) | `buildPdf` |
+| `/comprimir-pdf` | Recomprime imagens (JPEG/Flate RGB-Gray) + qpdf (object streams, flate 9) | `lib/compress.ts` |
+| `/pdf-para-word` | Texto em parágrafos com fonte/tamanho/negrito/alinhamento; scans viram imagem | `lib/pdfToDocx.ts` |
+| `/word-para-pdf` | DOC/DOCX → PDF | Gotenberg (fallback DOCX no navegador) |
+| `/pdf-para-jpg` | Páginas → JPG/PNG (96–300 dpi) | pdf.js |
+| `/jpg-para-pdf` | Imagens → PDF (A4/Carta/tamanho da imagem, margens, EXIF aplicado) | `imagesToPdf` |
+| `/marca-dagua` | Texto ou imagem, 9 posições ou mosaico, rotação, transparência, prévia ao vivo | `watermark` |
+| `/numerar-paginas` | 6 posições, formatos com `{n}`/`{total}`, intervalo, prévia ao vivo | `numberPages` |
+| `/proteger-pdf` | Senha AES-256 + permissões (imprimir/copiar/editar) | qpdf |
+| `/desbloquear-pdf` | Remove senha (com a senha) ou só restrições (sem senha) | qpdf |
+
+Posições (marca d'água, números) são calculadas na página **como ela aparece**, respeitando `/Rotate`.
+PDFs que abrem sem senha mas têm restrições são descriptografados automaticamente em todas as ferramentas;
+PDFs com senha de abertura pedem o Desbloquear PDF antes.
 
 ## Rodando
 
@@ -52,6 +77,14 @@ Ctrl+Z / Ctrl+Y, Ctrl+D, Del, setas (Shift = 10pt).
 - Texto vertical/rotacionado não aparece no "Editar texto".
 
 ## Produção
+
+Publicado em **https://paper.d20verse.com** (Cloudflare Workers, só arquivos estáticos, conta pessoal).
+
+```bash
+pnpm run deploy  # build (usa o .env.local) + wrangler deploy
+```
+
+As variáveis `VITE_*` entram no bundle no build: o `.env.local` precisa existir na máquina que faz o deploy.
 
 `VITE_CONVERTER_URL` aponta para um endpoint que recebe multipart `files` e devolve o PDF
 (ex.: Gotenberg exposto atrás de um proxy com CORS).

@@ -21,7 +21,11 @@ export function Header() {
     <header className="sticky top-0 z-20 flex h-[var(--header-h)] items-center gap-6 border-b border-slate-200 bg-white/95 px-5 backdrop-blur">
       <Logo />
       <nav className="hidden items-center gap-5 text-sm font-semibold text-slate-600 sm:flex">
-        <Link to="/editar-pdf" className="hover:text-[var(--color-brand)]">Editar PDF</Link>
+        <Link to="/juntar-pdf" className="hover:text-[var(--color-brand)]">Juntar</Link>
+        <Link to="/dividir-pdf" className="hover:text-[var(--color-brand)]">Dividir</Link>
+        <Link to="/comprimir-pdf" className="hover:text-[var(--color-brand)]">Comprimir</Link>
+        <Link to="/editar-pdf" className="hover:text-[var(--color-brand)]">Editar</Link>
+        <Link to="/assinar-pdf" className="hover:text-[var(--color-brand)]">Assinar</Link>
         <Link to="/" className="hover:text-[var(--color-brand)]">Todas as ferramentas</Link>
       </nav>
       <div className="flex-1" />

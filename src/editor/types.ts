@@ -81,7 +81,8 @@ export type Tool =
   | "ellipse"
   | "line"
   | "arrow"
-  | "image";
+  | "image"
+  | "signature";
 
 export interface PageInfo {
   /** índice no PDF original */

@@ -19,6 +19,7 @@ const TOOL_LABEL: Record<string, string> = {
   line: "Linha",
   arrow: "Seta",
   image: "Imagem",
+  signature: "Assinatura",
 };
 const OBJ_LABEL: Record<EditorObject["type"], string> = {
   text: "Texto",
@@ -44,12 +45,14 @@ const HINT: Record<string, string> = {
   line: "Arraste para desenhar. Shift trava em 45°.",
   arrow: "Arraste para desenhar. Shift trava em 45°.",
   image: "Clique na página onde a imagem deve entrar.",
+  signature: "Crie sua assinatura e clique na página para posicioná-la. Depois, arraste e redimensione à vontade.",
 };
 
 export function PropertiesPanel({ setStyle }: { setStyle: (s: Partial<Style>) => void }) {
   const ed = useEditor();
   const { h, style, tool } = ed;
   const sel = h.state.objects.find((o) => o.id === ed.selectedId) ?? null;
+  const shownTool = tool === "image" && ed.pendingImage?.signature ? "signature" : tool;
 
   /** altera estilo padrão e, se houver seleção, o objeto selecionado */
   const change = (patch: Partial<Style>, objPatch: (o: EditorObject) => Partial<EditorObject> | null) => {
@@ -105,8 +108,8 @@ export function PropertiesPanel({ setStyle }: { setStyle: (s: Partial<Style>) =>
     <div className="flex flex-col gap-5 p-4 text-sm">
       <div>
         <div className="text-xs font-semibold tracking-wide text-slate-400 uppercase">{sel ? "Selecionado" : "Ferramenta"}</div>
-        <div className="mt-0.5 text-base font-semibold text-slate-800">{sel ? OBJ_LABEL[sel.type] : TOOL_LABEL[tool]}</div>
-        {!sel && <p className="mt-1.5 leading-relaxed text-slate-500">{HINT[tool]}</p>}
+        <div className="mt-0.5 text-base font-semibold text-slate-800">{sel ? OBJ_LABEL[sel.type] : TOOL_LABEL[shownTool]}</div>
+        {!sel && <p className="mt-1.5 leading-relaxed text-slate-500">{HINT[shownTool]}</p>}
       </div>
 
       {showText && (
@@ -221,7 +224,7 @@ export function PropertiesPanel({ setStyle }: { setStyle: (s: Partial<Style>) =>
 }
 
 function toolKind(t: string) {
-  return t === "select" || t === "image" ? "none" : t;
+  return t === "select" || t === "image" || t === "signature" ? "none" : t;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

@@ -18,6 +18,7 @@ export const Icons = {
   line: I(<path d="M5 19L19 5" />),
   arrow: I(<><path d="M5 19L19 5" /><path d="M10 5h9v9" /></>),
   image: I(<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 17l-5-5-9 8" /></>),
+  signature: I(<><path d="M3 17c2.5 0 3.5-7 6-7s.5 7 3 7 3-5 5-5 1.5 3 4 3" /><path d="M3 21h18" /></>),
   undo: I(<><path d="M9 14L4 9l5-5" /><path d="M4 9h11a5 5 0 010 10h-3" /></>),
   redo: I(<><path d="M15 14l5-5-5-5" /><path d="M20 9H9a5 5 0 000 10h3" /></>),
   trash: I(<><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></>),
