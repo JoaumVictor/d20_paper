@@ -1,0 +1,8 @@
+# Conversor DOC/DOCX -> PDF (LibreOffice headless via Gotenberg)
+# pnpm converter   (ou: docker compose up -d gotenberg)
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    ports:
+      - "3400:3000"

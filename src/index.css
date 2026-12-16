@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #ff5a36;
+  --color-brand-dark: #e2431f;
+  --color-brand-soft: #fff0ec;
+  --color-ink: #1d2433;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --header-h: 60px;
+}
+
+body {
+  @apply bg-white text-[var(--color-ink)] antialiased;
+}
+
+.icon-btn {
+  @apply grid h-9 w-9 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent;
+}
+
+.btn-primary {
+  @apply inline-flex items-center gap-2 rounded-lg bg-[var(--color-brand)] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-brand-dark)] disabled:opacity-60;
+}
+
+.input {
+  @apply h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm outline-none focus:border-[var(--color-brand)];
+}
+
+.run-box {
+  fill: rgb(255 90 54 / 0.06);
+  stroke: rgb(255 90 54 / 0.35);
+  stroke-width: 0.6;
+  cursor: text;
+  pointer-events: all;
+  transition: fill 0.1s;
+}
+.run-box:hover {
+  fill: rgb(255 90 54 / 0.18);
+  stroke: var(--color-brand);
+}
